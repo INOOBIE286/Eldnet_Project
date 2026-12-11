@@ -1,0 +1,19 @@
+@model RequestPage
+@{
+    var action = Model.Review ? "Review" : "Index";
+    ViewData["Title"] = Model.Review ? "Approval queue" : "My requests";
+}
+<header class="page-heading">
+    <div><h1>@ViewData["Title"]</h1><p>@(Model.Review ? "Review employee submissions and see past decisions." : "Track and manage your leave, overtime, and undertime.")</p></div>
+    @if (!Model.Review) { <a class="button primary" asp-action="Create">+ New request</a> }
+</header>
+<section class="panel">
+    <nav class="filters" aria-label="Filter by status" data-request-filters>
+        <a class="@(Model.Status is null ? "active" : "")" aria-current="@(Model.Status is null ? "true" : null)" asp-action="@action" asp-route-status="">All</a>
+        @foreach (var status in Enum.GetValues<RequestStatus>())
+        {
+            <a class="@(Model.Status == status ? "active" : "")" aria-current="@(Model.Status == status ? "true" : null)" asp-action="@action" asp-route-status="@status">@status</a>
+        }
+    </nav>
+    <div id="request-results" aria-live="polite"><partial name="_RequestTable" model="Model" /></div>
+</section>

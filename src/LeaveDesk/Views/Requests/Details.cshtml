@@ -1,0 +1,48 @@
+@model WorkRequest
+@{
+    var review = ViewBag.Review == true;
+    var pending = Model.Status == RequestStatus.Pending;
+    ViewData["Title"] = $"{Model.Kind} request";
+}
+<header class="page-heading">
+    <div><h1>@ViewData["Title"]</h1><p>Request #@Model.Id · @Model.Employee</p></div>
+    <a class="button secondary" asp-action="@(review ? "Review" : "Index")">@(review ? "Approval queue" : "My requests")</a>
+</header>
+<section class="panel content-panel">
+    <div class="detail-header"><h2>@(Model.LeaveType ?? Model.Kind.ToString())</h2><span class="pill @Model.Status.ToString().ToLowerInvariant()">@Model.Status</span></div>
+    <dl class="details">
+        <div><dt>Schedule</dt><dd>@Model.Schedule</dd></div>
+        <div><dt>@(Model.Kind == RequestKind.Undertime ? "Departure time" : "Duration")</dt><dd>@Model.Amount</dd></div>
+        <div><dt>Submitted</dt><dd>@Model.CreatedAt.ToString("MMM d, yyyy")</dd></div>
+        @if (Model.Reviewer is not null)
+        {
+            <div><dt>Reviewed by</dt><dd>@Model.Reviewer · @Model.ReviewedAt?.ToString("MMM d, yyyy")</dd></div>
+        }
+    </dl>
+    <h3>Reason</h3><p class="preserve">@Model.Reason</p>
+    @if (Model.ReviewNote is not null)
+    {
+        <h3>Manager note</h3><p class="preserve">@Model.ReviewNote</p>
+    }
+    @if (pending && review)
+    {
+        <form asp-action="Decide" method="post" class="action-section">
+            <input name="kind" value="@Model.Kind" type="hidden" /><input name="id" value="@Model.Id" type="hidden" />
+            <div class="field"><label for="note">Manager note <small>(optional)</small></label><textarea id="note" name="note" rows="3" maxlength="300"></textarea></div>
+            <div class="actions">
+                <button class="button primary" name="decision" value="approve">Approve</button>
+                <button class="button danger" name="decision" value="reject">Reject</button>
+            </div>
+        </form>
+    }
+    @if (pending && !review)
+    {
+        <div class="actions action-section">
+            <a class="button primary" asp-action="Edit" asp-route-kind="@Model.Kind" asp-route-id="@Model.Id">Edit request</a>
+            <form asp-action="Delete" method="post" data-confirm="Withdraw this pending request?">
+                <input name="kind" value="@Model.Kind" type="hidden" /><input name="id" value="@Model.Id" type="hidden" />
+                <button class="button danger">Withdraw request</button>
+            </form>
+        </div>
+    }
+</section>

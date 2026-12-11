@@ -1,0 +1,7 @@
+bin/
+obj/
+.vs/
+.demo-data/
+node_modules/
+*.user
+TestResults/

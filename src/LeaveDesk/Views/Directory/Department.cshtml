@@ -1,0 +1,13 @@
+@model DepartmentForm
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Add department" : "Edit department";
+}
+<header class="page-heading"><h1>@ViewData["Title"]</h1><a class="button secondary" asp-action="Index">Employee directory</a></header>
+<section class="panel form-panel">
+    <form asp-action="Department" asp-route-id="" method="post">
+        <input asp-for="Id" type="hidden" />
+        <div asp-validation-summary="ModelOnly" role="alert"></div>
+        <div class="field"><label asp-for="Name">Department name</label><input asp-for="Name" maxlength="100" required /><span asp-validation-for="Name"></span></div>
+        <div class="actions"><button class="button primary">Save department</button><a class="button secondary" asp-action="Index">Cancel</a></div>
+    </form>
+</section>

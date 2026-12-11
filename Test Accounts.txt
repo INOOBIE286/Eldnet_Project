@@ -1,0 +1,10 @@
+﻿Never Grow Old Leave Desk
+Local classroom test accounts
+
+Fresh local demo sign-in  http://localhost:5180/Account/Login
+Persistent site sign-in on the host laptop  http://127.0.0.1:5181/Account/Login
+
+Role       Name         Email                     Password
+Employee   Ana Cruz     employee@leavedesk.test    123
+Manager    Mira Santos  manager@leavedesk.test     123
+Employee   Joel Tan     staff@leavedesk.test       123

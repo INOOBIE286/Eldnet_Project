@@ -1,0 +1,33 @@
+@model EmployeeForm
+@{
+    var editing = Model.Id > 0;
+    ViewData["Title"] = editing ? "Edit employee" : "Add employee";
+}
+<header class="page-heading"><div><h1>@ViewData["Title"]</h1><p>Maintain an employee’s profile and sign-in details.</p></div><a class="button secondary" asp-action="Index">Employee directory</a></header>
+<section class="panel form-panel">
+    <form asp-action="Employee" asp-route-id="" method="post">
+        <input asp-for="Id" type="hidden" />
+        <div asp-validation-summary="ModelOnly" role="alert"></div>
+        <div class="field-grid">
+            <div class="field"><label asp-for="Name"></label><input asp-for="Name" maxlength="100" required /><span asp-validation-for="Name"></span></div>
+            <div class="field"><label asp-for="Email"></label><input asp-for="Email" type="email" maxlength="254" required /><span asp-validation-for="Email"></span></div>
+            <div class="field"><label asp-for="Position"></label><input asp-for="Position" maxlength="100" required /><span asp-validation-for="Position"></span></div>
+            <div class="field"><label asp-for="DepartmentId"></label><select asp-for="DepartmentId" asp-items="ViewBag.Departments" required><option value="">Select a department</option></select><span asp-validation-for="DepartmentId"></span></div>
+            <div class="field"><label asp-for="HiredOn"></label><input asp-for="HiredOn" type="date" required /><span asp-validation-for="HiredOn"></span></div>
+        </div>
+        <div class="field">
+            <label asp-for="Password">@(editing ? "New password" : "Initial password")</label>
+            <input asp-for="Password" autocomplete="new-password" minlength="8" maxlength="256" required="@(!editing)" />
+            <span asp-validation-for="Password"></span>
+            @if (editing) { <p class="form-hint">Leave blank to keep the current password.</p> }
+        </div>
+        <div class="actions"><button class="button primary">Save employee</button><a class="button secondary" asp-action="Index">Cancel</a></div>
+    </form>
+    @if (editing && ViewBag.EmployeeActive is bool active)
+    {
+        <form class="action-section" asp-action="SetActive" method="post" data-confirm="@(active ? "Archive this employee and revoke their sign-in access?" : null)">
+            <input name="id" value="@Model.Id" type="hidden" /><input name="active" value="@(active ? "false" : "true")" type="hidden" />
+            <button class="button @(active ? "danger" : "secondary")">@(active ? "Archive employee" : "Reactivate employee")</button>
+        </form>
+    }
+</section>

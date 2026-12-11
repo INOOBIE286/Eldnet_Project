@@ -1,0 +1,71 @@
+@{
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var manager = User.IsInRole(Roles.Manager);
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    var review = currentController == "Requests" && (currentAction == "Review" || ViewBag.Review == true);
+    var initial = User.Identity?.Name?.FirstOrDefault() ?? 'L';
+}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#24203e" />
+    <title>@ViewData["Title"] · Leave Desk</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <script src="~/js/site.js" asp-append-version="true" defer></script>
+</head>
+<body class="@(signedIn ? "workspace" : "public")">
+    <a class="skip-link" href="#content">Skip to content</a>
+    @if (signedIn)
+    {
+        <aside class="sidebar">
+            <a class="brand" asp-controller="Home" asp-action="Index">
+                <span class="brand-mark" aria-hidden="true">L</span><span>Leave Desk</span>
+            </a>
+            <nav aria-label="Main navigation">
+                <p class="nav-label">Workspace</p>
+                <a class="nav-item @(currentController == "Home" && currentAction == "Index" ? "selected" : "")" asp-controller="Home" asp-action="Index">
+                    <span aria-hidden="true">⌂</span> Overview
+                </a>
+                <a class="nav-item @(currentController == "Requests" && !review ? "selected" : "")" asp-controller="Requests" asp-action="Index">
+                    <span aria-hidden="true">☷</span> My requests
+                </a>
+                @if (manager)
+                {
+                    <p class="nav-label">Management</p>
+                    <a class="nav-item @(review ? "selected" : "")" asp-controller="Requests" asp-action="Review">
+                        <span aria-hidden="true">✓</span> Approval queue
+                    </a>
+                    <a class="nav-item @(currentController == "Directory" ? "selected" : "")" asp-controller="Directory" asp-action="Index">
+                        <span aria-hidden="true">♙</span> Employee directory
+                    </a>
+                }
+                <p class="nav-label">Help</p>
+                <a class="nav-item @(currentAction == "About" ? "selected" : "")" asp-controller="Home" asp-action="About">
+                    <span aria-hidden="true">ⓘ</span> About / Contact
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="avatar" aria-hidden="true">@initial</div>
+                <div><strong>@User.Identity?.Name</strong><small>@(manager ? "Manager" : "Employee")</small></div>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button class="signout" title="Sign out" aria-label="Sign out">↪</button>
+                </form>
+            </div>
+        </aside>
+    }
+    <main id="content" class="@(signedIn ? "main" : "public-main")">
+        @if (TempData["Notice"] is string notice)
+        {
+            <div class="flash good" role="status">@notice</div>
+        }
+        @if (TempData["Alert"] is string alert)
+        {
+            <div class="flash bad" role="alert">@alert</div>
+        }
+        @RenderBody()
+    </main>
+</body>
+</html>

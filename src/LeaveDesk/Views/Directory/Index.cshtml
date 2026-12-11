@@ -1,0 +1,63 @@
+@model DirectoryPage
+@{
+    ViewData["Title"] = "Employee directory";
+}
+<header class="page-heading">
+    <div><h1>Employee directory</h1><p>Manage profiles, departments, and leave types.</p></div>
+    <a class="button primary" asp-action="Employee">+ Add employee</a>
+</header>
+<section class="panel">
+    <header class="panel-heading"><h2>Employees</h2><span class="muted">@Model.Employees.Count profile(s)</span></header>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Employee</th><th>Department</th><th>Role</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody>
+                @foreach (var employee in Model.Employees)
+                {
+                    <tr>
+                        <td><strong>@employee.Name</strong><small>@employee.Position · @employee.Email</small></td>
+                        <td>@employee.Department</td><td>@employee.Role</td>
+                        <td><span class="pill @(employee.Active ? "approved" : "rejected")">@(employee.Active ? "Active" : "Archived")</span></td>
+                        <td>@if (employee.Role == Roles.Employee) { <a asp-action="Employee" asp-route-id="@employee.Id">Edit<span class="sr-only"> @employee.Name</span></a> }</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+<div class="catalog-grid">
+    <section class="panel">
+        <header class="panel-heading"><h2>Departments</h2><a asp-action="Department">+ Add</a></header>
+        @if (Model.Departments.Count == 0) { <p class="empty">No departments yet.</p> }
+        @foreach (var department in Model.Departments)
+        {
+            <div class="catalog-row">
+                <span>@department.Name</span>
+                <div class="actions">
+                    <a asp-action="Department" asp-route-id="@department.Id">Edit<span class="sr-only"> @department.Name</span></a>
+                    <form asp-action="DeleteItem" method="post" data-confirm="Delete this department?">
+                        <input name="category" value="department" type="hidden" /><input name="id" value="@department.Id" type="hidden" />
+                        <button class="link-button" aria-label="Delete @department.Name">Delete</button>
+                    </form>
+                </div>
+            </div>
+        }
+    </section>
+    <section class="panel">
+        <header class="panel-heading"><h2>Leave types</h2><a asp-action="LeaveType">+ Add</a></header>
+        @if (Model.LeaveTypes.Count == 0) { <p class="empty">No leave types yet.</p> }
+        @foreach (var kind in Model.LeaveTypes)
+        {
+            <div class="catalog-row">
+                <span>@kind.Name <small>@kind.DefaultDays default days</small></span>
+                <div class="actions">
+                    <a asp-action="LeaveType" asp-route-id="@kind.Id">Edit<span class="sr-only"> @kind.Name</span></a>
+                    <form asp-action="DeleteItem" method="post" data-confirm="Delete this leave type?">
+                        <input name="category" value="leave-type" type="hidden" /><input name="id" value="@kind.Id" type="hidden" />
+                        <button class="link-button" aria-label="Delete @kind.Name">Delete</button>
+                    </form>
+                </div>
+            </div>
+        }
+    </section>
+</div>

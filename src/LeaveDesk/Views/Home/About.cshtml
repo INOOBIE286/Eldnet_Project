@@ -1,0 +1,87 @@
+@{
+    ViewData["Title"] = "About / Contact";
+
+    // Project team shown on this page: surname, given name, and role(s).
+    var team = new (string Surname, string Given, string Role)[]
+    {
+        ("Aranas", "Keith Ezra", "Back-End Developer · Database Administrator"),
+        ("Cañete", "John Vincent", "Front-End Developer · Technical Writer"),
+        ("Mina", "Kurt Michael", "Project Manager"),
+        ("Miñoza", "Carl", "Back-End Developer · QA"),
+    };
+
+    var features = new (string Icon, string Title, string Text)[]
+    {
+        ("◷", "Leave", "File leave by type and date range, with automatic weekday counting."),
+        ("+", "Overtime", "Request extra working time with the date, duration in minutes, and a reason."),
+        ("↤", "Undertime", "Ask to leave early by giving the date and requested departure time."),
+        ("✓", "Approvals", "Managers approve or reject requests with a note, and approved leave updates balances."),
+        ("☷", "Tracking", "Every request keeps its status, reviewer, and history of decisions."),
+        ("♙", "Directory", "Managers maintain employee profiles, departments, and leave types."),
+    };
+}
+<header class="page-heading"><div><h1>About / Contact</h1><p>Employee Leave and Overtime Management System</p></div></header>
+
+<section class="about-hero">
+    <span class="brand-mark" aria-hidden="true">L</span>
+    <div>
+        <h2>Leave Desk</h2>
+        <p>A web application for filing, reviewing and tracking employee leave, overtime and undertime requests. Built by <strong>Never Grow Old</strong> as a classroom project for ELDNET.</p>
+    </div>
+</section>
+
+<section class="about-section">
+    <h2>What it does</h2>
+    <div class="feature-grid">
+        @foreach (var feature in features)
+        {
+            <div class="feature">
+                <span class="stat-icon lilac" aria-hidden="true">@feature.Icon</span>
+                <div><h3>@feature.Title</h3><p>@feature.Text</p></div>
+            </div>
+        }
+    </div>
+</section>
+
+<section class="about-section">
+    <h2>Built with</h2>
+    <div class="tech-list">
+        <span class="chip">ASP.NET Core MVC (.NET 10)</span>
+        <span class="chip">C# and Razor views</span>
+        <span class="chip">MySQL 8</span>
+        <span class="chip">Cookie sign-in with hashed passwords</span>
+        <span class="chip">xUnit and Playwright tests</span>
+    </div>
+</section>
+
+<section class="about-section">
+    <h2>The team</h2>
+    <div class="team-grid">
+        @foreach (var member in team)
+        {
+            <div class="team-card">
+                <div class="avatar large" aria-hidden="true">@member.Given[0]@member.Surname[0]</div>
+                <strong>@member.Surname, @member.Given</strong>
+                <small>@member.Role</small>
+            </div>
+        }
+    </div>
+</section>
+
+<section class="about-section panel content-panel contact-panel">
+    <h2>Contact</h2>
+    <div class="contact-grid">
+        <div>
+            <h3>Questions about the project</h3>
+            <p>Contact Never Grow Old through the course's class communication channel.</p>
+        </div>
+        <div>
+            <h3>Help with your account or a request</h3>
+            <p>Contact your assigned manager, who can update your profile and review your requests.</p>
+        </div>
+    </div>
+    @if (User.Identity?.IsAuthenticated != true)
+    {
+        <a class="button primary" asp-controller="Account" asp-action="Login">Go to sign in</a>
+    }
+</section>

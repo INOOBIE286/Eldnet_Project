@@ -1,0 +1,16 @@
+@model int
+@{
+    ViewData["Title"] = Model switch { 403 => "Access denied", 404 => "Page not found", 429 => "Try again later", _ => "Request unavailable" };
+}
+<section class="panel content-panel status-page">
+    <p class="status-code">@Model</p>
+    <h1>@ViewData["Title"]</h1>
+    <p>@(Model switch {
+        403 => "Your account does not have access to this page.",
+        404 => "This record or page could not be found.",
+        429 => "Too many sign-in attempts. Wait a minute, then try again.",
+        400 => "The request could not be submitted. Open the form again and retry.",
+        _ => "Leave Desk could not complete your request. Check the server log if the problem continues."
+    })</p>
+    <a class="button primary" asp-controller="Home" asp-action="Index">Back to Leave Desk</a>
+</section>

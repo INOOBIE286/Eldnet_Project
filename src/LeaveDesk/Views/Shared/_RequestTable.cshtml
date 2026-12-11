@@ -1,0 +1,28 @@
+@model RequestPage
+@if (Model.Requests.Count == 0)
+{
+    <p class="empty">@(Model.Status.HasValue ? $"No {Model.Status.Value.ToString().ToLowerInvariant()} requests." : "No requests to display.")</p>
+}
+else
+{
+    <div class="table-wrap">
+        <table>
+            <thead><tr>
+                @if (Model.Review) { <th scope="col">Employee</th> }
+                <th scope="col">Request</th><th scope="col">Schedule</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Details</span></th>
+            </tr></thead>
+            <tbody>
+                @foreach (var request in Model.Requests)
+                {
+                    <tr>
+                        @if (Model.Review) { <td>@request.Employee</td> }
+                        <td><strong>@(request.LeaveType ?? request.Kind.ToString())</strong><small>@request.Amount</small></td>
+                        <td>@request.Schedule</td>
+                        <td><span class="pill @request.Status.ToString().ToLowerInvariant()">@request.Status</span></td>
+                        <td><a asp-controller="Requests" asp-action="Details" asp-route-kind="@request.Kind" asp-route-id="@request.Id" asp-route-review="@Model.Review">@(Model.Review && request.Status == RequestStatus.Pending ? "Review" : "View")<span class="sr-only"> @request.Kind request @request.Id</span></a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

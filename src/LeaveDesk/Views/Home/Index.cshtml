@@ -1,0 +1,57 @@
+@model Dashboard
+@{
+    ViewData["Title"] = "Overview";
+    var manager = User.IsInRole(Roles.Manager);
+    var givenName = User.Identity?.Name?.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
+}
+<header class="page-heading">
+    <div><h1>Overview</h1><p>Your request activity and available leave.</p></div>
+    <a class="button primary" asp-controller="Requests" asp-action="Create">+ New request</a>
+</header>
+<section class="welcome">
+    <div>
+        <h2>Welcome, @givenName.</h2>
+        <p>@(manager ? "Review incoming requests or manage your own time." : "Request leave, overtime, or undertime from your workspace.")</p>
+    </div>
+    @if (manager)
+    {
+        <a class="button light" asp-controller="Requests" asp-action="Review">Review queue <span aria-hidden="true">→</span></a>
+    }
+</section>
+<div class="stats @(manager ? "four" : "")" aria-label="Request counts">
+    <a class="stat" asp-controller="Requests" asp-action="Index" asp-route-status="Pending">
+        <span class="stat-icon amber" aria-hidden="true">◷</span><span><small>Pending</small><strong>@Model.Pending</strong></span>
+    </a>
+    <a class="stat" asp-controller="Requests" asp-action="Index" asp-route-status="Approved">
+        <span class="stat-icon mint" aria-hidden="true">✓</span><span><small>Approved</small><strong>@Model.Approved</strong></span>
+    </a>
+    <a class="stat" asp-controller="Requests" asp-action="Index" asp-route-status="Rejected">
+        <span class="stat-icon rose" aria-hidden="true">×</span><span><small>Rejected</small><strong>@Model.Rejected</strong></span>
+    </a>
+    @if (manager)
+    {
+        <a class="stat" asp-controller="Requests" asp-action="Review" asp-route-status="Pending">
+            <span class="stat-icon lilac" aria-hidden="true">☷</span><span><small>To review</small><strong>@Model.ToReview</strong></span>
+        </a>
+    }
+</div>
+<div class="overview-grid">
+    <section class="panel">
+        <header class="panel-heading">
+            <h2>Recent requests</h2><a asp-controller="Requests" asp-action="Index">View all →</a>
+        </header>
+        <partial name="_RequestTable" model="@(new RequestPage(false, null, Model.Recent))" />
+    </section>
+    <section class="panel balances">
+        <header class="panel-heading"><h2>Leave balances</h2></header>
+        @if (Model.Balances.Count == 0)
+        {
+            <p class="muted">No leave balances have been set up.</p>
+        }
+        @foreach (var balance in Model.Balances)
+        {
+            <div class="balance"><span>@balance.Name</span><strong>@balance.Days <small>@(balance.Days == 1 ? "day" : "days")</small></strong></div>
+        }
+        <p class="muted balance-note">Balances update after approval.</p>
+    </section>
+</div>

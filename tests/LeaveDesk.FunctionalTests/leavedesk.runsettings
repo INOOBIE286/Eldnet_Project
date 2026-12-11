@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <NUnit>
+    <!-- The tests share one database and the sign-in rate limit, so they run one at a time. -->
+    <NumberOfTestWorkers>1</NumberOfTestWorkers>
+  </NUnit>
+  <Playwright>
+    <BrowserName>chromium</BrowserName>
+    <ExpectTimeout>10000</ExpectTimeout>
+    <LaunchOptions>
+      <Headless>true</Headless>
+      <!-- Uses the Google Chrome already installed on the laptop. Use msedge for Microsoft Edge,
+           or remove this line after running playwright.ps1 install chromium. -->
+      <Channel>msedge</Channel>
+    </LaunchOptions>
+  </Playwright>
+  <TestRunParameters>
+    <Parameter name="BaseUrl" value="http://localhost:5180" />
+    <!-- Fictional classroom accounts from database/02-demo-data.sql. Override with the
+         LEAVEDESK_DEMO_PASSWORD environment variable if your copy uses a different value. -->
+    <Parameter name="DemoPassword" value="123" />
+    <!-- Only needed if MySQL Server 8.0 is not in C:\Program Files\MySQL\MySQL Server 8.0\bin. -->
+    <Parameter name="MySqlBin" value="" />
+  </TestRunParameters>
+</RunSettings>

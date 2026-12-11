@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/LeaveDesk/LeaveDesk.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/LeaveDesk.Tests/LeaveDesk.Tests.csproj" />
+    <Project Path="tests/LeaveDesk.FunctionalTests/LeaveDesk.FunctionalTests.csproj" />
+  </Folder>
+</Solution>
